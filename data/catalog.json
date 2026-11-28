@@ -1,0 +1,13 @@
+{
+  "products": [
+    {"product_id":"rice","name":"Рис","unit":"г","pack_size":500,"pack_price_rub":90},
+    {"product_id":"eggs","name":"Яйца","unit":"шт","pack_size":10,"pack_price_rub":180},
+    {"product_id":"vegetables","name":"Овощная смесь","unit":"г","pack_size":400,"pack_price_rub":110},
+    {"product_id":"beans","name":"Консервированная фасоль","unit":"г","pack_size":400,"pack_price_rub":95}
+  ],
+  "recipes": [
+    {"recipe_id":"beans-rice","title":"Рис с фасолью","minutes":20,"ingredients":{"rice":100,"beans":200},"steps":["Отвари рис по инструкции на упаковке.","Прогрей фасоль и смешай с рисом."]},
+    {"recipe_id":"egg-vegetables","title":"Омлет с овощами","minutes":10,"ingredients":{"eggs":2,"vegetables":120},"steps":["Потуши овощи на сковороде.","Добавь взбитые яйца и готовь до полного схватывания."]},
+    {"recipe_id":"vegetable-rice","title":"Рис с овощами","minutes":25,"ingredients":{"rice":100,"vegetables":150},"steps":["Отвари рис по инструкции на упаковке.","Приготовь овощи и смешай с рисом."]}
+  ]
+}

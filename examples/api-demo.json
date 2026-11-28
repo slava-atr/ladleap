@@ -1,0 +1,236 @@
+{
+  "products": [
+    {
+      "product_id": "rice",
+      "name": "Рис",
+      "unit": "г",
+      "pack_size": 500,
+      "pack_price_rub": 90
+    },
+    {
+      "product_id": "eggs",
+      "name": "Яйца",
+      "unit": "шт",
+      "pack_size": 10,
+      "pack_price_rub": 180
+    },
+    {
+      "product_id": "vegetables",
+      "name": "Овощная смесь",
+      "unit": "г",
+      "pack_size": 400,
+      "pack_price_rub": 110
+    },
+    {
+      "product_id": "beans",
+      "name": "Консервированная фасоль",
+      "unit": "г",
+      "pack_size": 400,
+      "pack_price_rub": 95
+    }
+  ],
+  "create_request": {
+    "budget_rub": 500,
+    "days": [
+      {
+        "day": "понедельник",
+        "max_minutes": 25
+      },
+      {
+        "day": "вторник",
+        "max_minutes": 25
+      },
+      {
+        "day": "среда",
+        "max_minutes": 25
+      }
+    ],
+    "exclude": [],
+    "pantry": []
+  },
+  "create_response": {
+    "meals": [
+      {
+        "day": "понедельник",
+        "recipe_id": "beans-rice",
+        "title": "Рис с фасолью",
+        "minutes": 20,
+        "steps": [
+          "Отвари рис по инструкции на упаковке.",
+          "Прогрей фасоль и смешай с рисом."
+        ]
+      },
+      {
+        "day": "вторник",
+        "recipe_id": "beans-rice",
+        "title": "Рис с фасолью",
+        "minutes": 20,
+        "steps": [
+          "Отвари рис по инструкции на упаковке.",
+          "Прогрей фасоль и смешай с рисом."
+        ]
+      },
+      {
+        "day": "среда",
+        "recipe_id": "beans-rice",
+        "title": "Рис с фасолью",
+        "minutes": 20,
+        "steps": [
+          "Отвари рис по инструкции на упаковке.",
+          "Прогрей фасоль и смешай с рисом."
+        ]
+      }
+    ],
+    "shopping": [
+      {
+        "product_id": "beans",
+        "needed": 600,
+        "packs": 2,
+        "subtotal_rub": 190
+      },
+      {
+        "product_id": "rice",
+        "needed": 300,
+        "packs": 1,
+        "subtotal_rub": 90
+      }
+    ],
+    "total_rub": 280
+  },
+  "preview_request": {
+    "day": "вторник",
+    "max_minutes": 10
+  },
+  "preview_response": {
+    "proposal_id": "example-proposal-id",
+    "meals": [
+      {
+        "day": "понедельник",
+        "recipe_id": "beans-rice",
+        "title": "Рис с фасолью",
+        "minutes": 20,
+        "steps": [
+          "Отвари рис по инструкции на упаковке.",
+          "Прогрей фасоль и смешай с рисом."
+        ]
+      },
+      {
+        "day": "вторник",
+        "recipe_id": "egg-vegetables",
+        "title": "Омлет с овощами",
+        "minutes": 10,
+        "steps": [
+          "Потуши овощи на сковороде.",
+          "Добавь взбитые яйца и готовь до полного схватывания."
+        ]
+      },
+      {
+        "day": "среда",
+        "recipe_id": "beans-rice",
+        "title": "Рис с фасолью",
+        "minutes": 20,
+        "steps": [
+          "Отвари рис по инструкции на упаковке.",
+          "Прогрей фасоль и смешай с рисом."
+        ]
+      }
+    ],
+    "shopping": [
+      {
+        "product_id": "beans",
+        "needed": 400,
+        "packs": 1,
+        "subtotal_rub": 95
+      },
+      {
+        "product_id": "eggs",
+        "needed": 2,
+        "packs": 1,
+        "subtotal_rub": 180
+      },
+      {
+        "product_id": "rice",
+        "needed": 200,
+        "packs": 1,
+        "subtotal_rub": 90
+      },
+      {
+        "product_id": "vegetables",
+        "needed": 120,
+        "packs": 1,
+        "subtotal_rub": 110
+      }
+    ],
+    "total_rub": 475
+  },
+  "confirm_request": {
+    "proposal_id": "example-proposal-id"
+  },
+  "confirm_response": {
+    "meals": [
+      {
+        "day": "понедельник",
+        "recipe_id": "beans-rice",
+        "title": "Рис с фасолью",
+        "minutes": 20,
+        "steps": [
+          "Отвари рис по инструкции на упаковке.",
+          "Прогрей фасоль и смешай с рисом."
+        ]
+      },
+      {
+        "day": "вторник",
+        "recipe_id": "egg-vegetables",
+        "title": "Омлет с овощами",
+        "minutes": 10,
+        "steps": [
+          "Потуши овощи на сковороде.",
+          "Добавь взбитые яйца и готовь до полного схватывания."
+        ]
+      },
+      {
+        "day": "среда",
+        "recipe_id": "beans-rice",
+        "title": "Рис с фасолью",
+        "minutes": 20,
+        "steps": [
+          "Отвари рис по инструкции на упаковке.",
+          "Прогрей фасоль и смешай с рисом."
+        ]
+      }
+    ],
+    "shopping": [
+      {
+        "product_id": "beans",
+        "needed": 400,
+        "packs": 1,
+        "subtotal_rub": 95
+      },
+      {
+        "product_id": "eggs",
+        "needed": 2,
+        "packs": 1,
+        "subtotal_rub": 180
+      },
+      {
+        "product_id": "rice",
+        "needed": 200,
+        "packs": 1,
+        "subtotal_rub": 90
+      },
+      {
+        "product_id": "vegetables",
+        "needed": 120,
+        "packs": 1,
+        "subtotal_rub": 110
+      }
+    ],
+    "total_rub": 475
+  },
+  "no_feasible_plan_response": {
+    "detail": {
+      "code": "no_feasible_plan",
+      "message": "В учебном каталоге нет плана под заданные условия."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "purchase": {
+    "product_id": "rice",
+    "unit": "g",
+    "pack_size": 500,
+    "pack_price_rub": 90
+  },
+  "cases": [
+    {
+      "needs_by_day": [
+        200,
+        250,
+        0
+      ],
+      "needed": 450,
+      "packs": 1,
+      "subtotal_rub": 90
+    },
+    {
+      "needs_by_day": [
+        200,
+        0,
+        0
+      ],
+      "needed": 200,
+      "packs": 1,
+      "subtotal_rub": 90
+    },
+    {
+      "needs_by_day": [
+        200,
+        350,
+        0
+      ],
+      "needed": 550,
+      "packs": 2,
+      "subtotal_rub": 180
+    },
+    {
+      "needs_by_day": [
+        0,
+        0,
+        0
+      ],
+      "needed": 0,
+      "packs": 0,
+      "subtotal_rub": 0
+    }
+  ]
+}
