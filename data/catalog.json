@@ -3,11 +3,17 @@
     {"product_id":"rice","name":"Рис","unit":"г","pack_size":500,"pack_price_rub":90},
     {"product_id":"eggs","name":"Яйца","unit":"шт","pack_size":10,"pack_price_rub":180},
     {"product_id":"vegetables","name":"Овощная смесь","unit":"г","pack_size":400,"pack_price_rub":110},
-    {"product_id":"beans","name":"Консервированная фасоль","unit":"г","pack_size":400,"pack_price_rub":95}
+    {"product_id":"beans","name":"Консервированная фасоль","unit":"г","pack_size":400,"pack_price_rub":95},
+    {"product_id":"couscous","name":"Кускус","unit":"г","pack_size":450,"pack_price_rub":120},
+    {"product_id":"flatbreads","name":"Пшеничные лепёшки","unit":"шт","pack_size":4,"pack_price_rub":150},
+    {"product_id":"buckwheat","name":"Гречка","unit":"г","pack_size":500,"pack_price_rub":115}
   ],
   "recipes": [
     {"recipe_id":"beans-rice","title":"Рис с фасолью","minutes":20,"ingredients":{"rice":100,"beans":200},"steps":["Отвари рис по инструкции на упаковке.","Прогрей фасоль и смешай с рисом."]},
     {"recipe_id":"egg-vegetables","title":"Омлет с овощами","minutes":10,"ingredients":{"eggs":2,"vegetables":120},"steps":["Потуши овощи на сковороде.","Добавь взбитые яйца и готовь до полного схватывания."]},
-    {"recipe_id":"vegetable-rice","title":"Рис с овощами","minutes":25,"ingredients":{"rice":100,"vegetables":150},"steps":["Отвари рис по инструкции на упаковке.","Приготовь овощи и смешай с рисом."]}
+    {"recipe_id":"vegetable-rice","title":"Рис с овощами","minutes":25,"ingredients":{"rice":100,"vegetables":150},"steps":["Отвари рис по инструкции на упаковке.","Приготовь овощи и смешай с рисом."]},
+    {"recipe_id":"vegetable-couscous","title":"Кускус с овощами","minutes":10,"ingredients":{"couscous":90,"vegetables":120},"steps":["Залей кускус кипятком по инструкции и накрой.","Пока кускус набухает, протуши овощи под крышкой и смешай их с кускусом."]},
+    {"recipe_id":"bean-flatbread","title":"Лепёшка с фасолью и овощами","minutes":15,"ingredients":{"flatbreads":1,"beans":120,"vegetables":100},"steps":["Протуши овощи, добавь фасоль и прогрей начинку.","Разомни часть фасоли, выложи начинку на тёплую лепёшку и сверни."]},
+    {"recipe_id":"buckwheat-egg","title":"Гречка с яйцом и овощами","minutes":30,"ingredients":{"buckwheat":90,"eggs":2,"vegetables":130},"steps":["Отвари гречку по инструкции на упаковке.","Протуши овощи, добавь яйца и перемешивай до полного схватывания.","Смешай гречку с овощами и яйцом."]}
   ]
 }
