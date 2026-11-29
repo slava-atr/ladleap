@@ -13,12 +13,15 @@ def build_plan(catalog, request, fixed_meals=None):
     options = []
     for day in request["days"]:
         fixed_recipe = fixed_meals.get(day["day"])
-        options.append([
+        day_options = [
             recipe for recipe in catalog["recipes"]
             if recipe["minutes"] <= day["max_minutes"]
             and not exclusions.intersection(recipe["ingredients"])
             and (fixed_recipe is None or recipe["recipe_id"] == fixed_recipe)
-        ])
+        ]
+        if not day_options:
+            return None
+        options.append(day_options)
 
     best = None
     best_key = None
