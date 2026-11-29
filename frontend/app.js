@@ -1,5 +1,6 @@
 const state = {
   products: [],
+  portionPrices: {},
   plan: null,
   serverUnavailable: false,
 };
@@ -88,13 +89,13 @@ async function loadInitial() {
   $("#pantry-status").textContent = "Загружаем продукты";
   $("#exclude-status").textContent = "Загружаем продукты";
 
-  const results = await Promise.allSettled([
+  const [productsResult, planResult, pricesResult] = await Promise.allSettled([
     apiRequest("/api/products"),
     apiRequest("/api/plan"),
+    apiRequest("/api/recipes"),
   ]);
 
-  const productsResult = results[0];
-  const planResult = results[1];
+  state.portionPrices = pricesResult.status === "fulfilled" ? pricesResult.value : {};
 
   if (productsResult.status === "fulfilled") {
     state.products = productsResult.value;
@@ -131,20 +132,33 @@ function showServerUnavailable() {
   $("#create-submit").disabled = false;
 }
 
-function setMode(mode) {
-  const isThree = mode === "3";
-  document.querySelectorAll(".three-day-only").forEach((field) => {
-    field.hidden = !isThree;
-    const input = field.querySelector("input");
-    input.required = isThree;
+const weekdays = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
+const planDays = Array.from(document.querySelectorAll(".plan-day"));
+
+planDays.forEach((field, index) => {
+  const select = field.querySelector("select");
+  weekdays.forEach((weekday) => {
+    select.add(new Option(weekday, weekday.toLowerCase()));
   });
-  const mondayLabel = document.querySelector('[data-limit="понедельник"] label');
-  mondayLabel.textContent = isThree ? "Понедельник, мин" : "Лимит времени, мин";
+  select.selectedIndex = index;
+});
+
+function setMode(mode) {
+  planDays.forEach((field, index) => {
+    const visible = index < Number(mode);
+    field.hidden = !visible;
+    field.querySelector("select").disabled = !visible;
+    const minutes = field.querySelector("input");
+    minutes.disabled = !visible;
+    minutes.required = visible;
+  });
+  clearCreateErrors();
 }
 
 document.querySelectorAll('input[name="mode"]').forEach((radio) => {
   radio.addEventListener("change", (event) => setMode(event.target.value));
 });
+setMode($('input[name="mode"]:checked').value);
 
 function selectedIds(containerSelector) {
   return Array.from(document.querySelectorAll(`${containerSelector} input:checked`)).map((input) => input.value);
@@ -155,37 +169,38 @@ function positiveInteger(value) {
 }
 
 $("#create-form").addEventListener("submit", async (event) => {
-  event.preventEvent = true;
   event.preventDefault();
-  clearCreateErrors();
 
-  const mode = document.querySelector('input[name="mode"]:checked').value;
   const budget = $("#budget").value.trim();
-  const monday = $("#minutes-monday").value.trim();
-  const tuesday = $("#minutes-tuesday").value.trim();
-  const wednesday = $("#minutes-wednesday").value.trim();
+  if (Number(budget) === 67) {
+    window.location.assign("./homyak.webp");
+    return;
+  }
+
+  clearCreateErrors();
   let valid = true;
 
   if (!positiveInteger(budget)) {
     $("#budget-error").textContent = "Введите целое положительное число";
     valid = false;
   }
-  if (!positiveInteger(monday)) {
-    $("#minutes-monday-error").textContent = "Введите целое положительное число";
-    valid = false;
-  }
-
-  const days = [{ day: "понедельник", max_minutes: Number(monday) }];
-  if (mode === "3") {
-    [["Вторник", "minutes-tuesday", tuesday], ["Среда", "minutes-wednesday", wednesday]].forEach(([label, id, value]) => {
-      if (!positiveInteger(value)) {
-        $(`#${id}-error`).textContent = "Введите целое положительное число";
-        valid = false;
-      } else {
-        days.push({ day: label.toLowerCase(), max_minutes: Number(value) });
-      }
-    });
-  }
+  const selectedDays = new Set();
+  const days = planDays.filter((field) => !field.hidden).map((field) => {
+    const weekday = field.querySelector("select");
+    const minutes = field.querySelector("input");
+    const day = weekday.value;
+    const value = minutes.value.trim();
+    if (selectedDays.has(day)) {
+      $(`#${weekday.id}-error`).textContent = "Выберите другой день недели";
+      valid = false;
+    }
+    selectedDays.add(day);
+    if (!positiveInteger(value)) {
+      $(`#${minutes.id}-error`).textContent = "Введите целое положительное число";
+      valid = false;
+    }
+    return { day, max_minutes: Number(value) };
+  });
 
   if (!valid) {
     $("#create-error").textContent = "Исправьте ошибки в форме";
@@ -244,7 +259,8 @@ function shoppingHtml(shopping, total) {
       <strong>${escapeHtml(productName(item.product_id))}</strong>
       <span>Нужно: ${escapeHtml(item.needed)} ${escapeHtml(productUnit(item.product_id))}</span>
       <span>Упаковок: ${escapeHtml(item.packs)}</span>
-      <span>Цена строки: ${escapeHtml(item.subtotal_rub)} ₽</span>
+      <span>За упаковку: ${escapeHtml(item.subtotal_rub / item.packs)} ₽</span>
+      <span>За все упаковки: ${escapeHtml(item.subtotal_rub)} ₽</span>
     </li>
   `).join("");
   return `
@@ -255,6 +271,29 @@ function shoppingHtml(shopping, total) {
   `;
 }
 
+const mealPhotoOrder = [
+  "beans-rice", "egg-vegetables", "vegetable-rice", "vegetable-couscous",
+  "bean-flatbread", "buckwheat-egg", "tomato-pasta", "tuna-toast",
+  "chickpea-salad", "lentil-soup", "mushroom-buckwheat", "chicken-mash",
+  "chicken-bulgur", "spinach-pasta", "carrot-egg-rice", "cabbage-beans",
+];
+
+function mealPhotoHtml(meal) {
+  const index = mealPhotoOrder.indexOf(meal.recipe_id);
+  if (index < 0) return "";
+  const x = (index % 4) * 100 / 3;
+  const y = Math.floor(index / 4) * 100 / 3;
+  return `<div class="meal-photo" role="img" aria-label="${escapeHtml(meal.title)}"
+    style="background-position: ${x}% ${y}%"></div>`;
+}
+
+function portionPriceHtml(meal) {
+  const price = state.portionPrices[meal.recipe_id];
+  return Number.isFinite(price)
+    ? `<span>≈ ${escapeHtml(price)} ₽ за порцию</span>`
+    : "";
+}
+
 function renderSavedPlan() {
   if (!state.plan) return;
   $("#saved-plan").hidden = false;
@@ -262,9 +301,14 @@ function renderSavedPlan() {
 
   $("#day-cards").innerHTML = state.plan.meals.map((meal) => `
     <article class="day-card" data-day="${escapeHtml(meal.day)}">
-      <h3>${escapeHtml(meal.day)}</h3>
-      <p><strong>${escapeHtml(meal.title)}</strong></p>
-      <p>Готовится за ${escapeHtml(meal.minutes)} мин</p>
+      <div class="meal-overview">
+        ${mealPhotoHtml(meal)}
+        <div>
+          <p class="meal-day">${escapeHtml(meal.day)}</p>
+          <h3>${escapeHtml(meal.title)}</h3>
+          <div class="meal-meta"><span>${escapeHtml(meal.minutes)} мин</span>${portionPriceHtml(meal)}</div>
+        </div>
+      </div>
       <div class="day-card-actions">
         <button class="button recipe-toggle" type="button" aria-expanded="false" aria-controls="recipe-${escapeHtml(meal.recipe_id)}-${escapeHtml(meal.day)}">Показать рецепт</button>
         <button class="button replace-toggle" type="button" aria-expanded="false">Изменить</button>
@@ -423,6 +467,10 @@ function renderPreview(container, preview) {
       <p><strong>${differenceText}</strong></p>
     </div>
     <h4>Новый рецепт</h4>
+    <div class="preview-meal">
+      ${mealPhotoHtml(newMeal)}
+      <div class="meal-meta">${portionPriceHtml(newMeal)}</div>
+    </div>
     <ol>${newMeal.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
     <div class="preview-shopping">
       <h4>Новая корзина</h4>

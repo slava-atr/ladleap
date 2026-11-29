@@ -1,12 +1,29 @@
 {
   "products": [
-    {"product_id":"rice","name":"Рис","unit":"г","pack_size":500,"pack_price_rub":90},
-    {"product_id":"eggs","name":"Яйца","unit":"шт","pack_size":10,"pack_price_rub":180},
-    {"product_id":"vegetables","name":"Овощная смесь","unit":"г","pack_size":400,"pack_price_rub":110},
-    {"product_id":"beans","name":"Консервированная фасоль","unit":"г","pack_size":400,"pack_price_rub":95},
-    {"product_id":"couscous","name":"Кускус","unit":"г","pack_size":450,"pack_price_rub":120},
-    {"product_id":"flatbreads","name":"Пшеничные лепёшки","unit":"шт","pack_size":4,"pack_price_rub":150},
-    {"product_id":"buckwheat","name":"Гречка","unit":"г","pack_size":500,"pack_price_rub":115}
+    {"product_id":"rice","name":"Рис","unit":"г","pack_size":500,"pack_price_rub":110},
+    {"product_id":"eggs","name":"Яйца","unit":"шт","pack_size":10,"pack_price_rub":115},
+    {"product_id":"vegetables","name":"Овощная смесь","unit":"г","pack_size":400,"pack_price_rub":160},
+    {"product_id":"beans","name":"Консервированная фасоль","unit":"г","pack_size":400,"pack_price_rub":90},
+    {"product_id":"couscous","name":"Кускус","unit":"г","pack_size":450,"pack_price_rub":290},
+    {"product_id":"flatbreads","name":"Пшеничные лепёшки","unit":"шт","pack_size":4,"pack_price_rub":100},
+    {"product_id":"buckwheat","name":"Гречка","unit":"г","pack_size":500,"pack_price_rub":65},
+    {"product_id":"pasta","name":"Макароны","unit":"г","pack_size":450,"pack_price_rub":70},
+    {"product_id":"tomatoes-canned","name":"Томаты в собственном соку","unit":"г","pack_size":400,"pack_price_rub":140},
+    {"product_id":"cheese","name":"Твёрдый сыр","unit":"г","pack_size":200,"pack_price_rub":200},
+    {"product_id":"bread","name":"Хлеб для тостов","unit":"г","pack_size":400,"pack_price_rub":75},
+    {"product_id":"tuna","name":"Консервированный тунец","unit":"г","pack_size":185,"pack_price_rub":170},
+    {"product_id":"cucumber","name":"Огурцы","unit":"г","pack_size":300,"pack_price_rub":75},
+    {"product_id":"chickpeas","name":"Консервированный нут","unit":"г","pack_size":400,"pack_price_rub":135},
+    {"product_id":"lentils","name":"Красная чечевица","unit":"г","pack_size":450,"pack_price_rub":135},
+    {"product_id":"carrots","name":"Морковь","unit":"г","pack_size":500,"pack_price_rub":35},
+    {"product_id":"onion","name":"Репчатый лук","unit":"г","pack_size":500,"pack_price_rub":30},
+    {"product_id":"mushrooms","name":"Шампиньоны","unit":"г","pack_size":250,"pack_price_rub":125},
+    {"product_id":"potatoes","name":"Картофель","unit":"г","pack_size":1000,"pack_price_rub":65},
+    {"product_id":"chicken","name":"Куриное филе","unit":"г","pack_size":500,"pack_price_rub":250},
+    {"product_id":"bulgur","name":"Булгур","unit":"г","pack_size":450,"pack_price_rub":115},
+    {"product_id":"spinach","name":"Замороженный шпинат","unit":"г","pack_size":400,"pack_price_rub":180},
+    {"product_id":"cream","name":"Сливки 10%","unit":"г","pack_size":200,"pack_price_rub":90},
+    {"product_id":"cabbage","name":"Белокочанная капуста","unit":"г","pack_size":1000,"pack_price_rub":55}
   ],
   "recipes": [
     {"recipe_id":"beans-rice","title":"Рис с фасолью","minutes":20,"ingredients":{"rice":100,"beans":200},"steps":["Отвари рис по инструкции на упаковке.","Прогрей фасоль и смешай с рисом."]},
@@ -14,6 +31,16 @@
     {"recipe_id":"vegetable-rice","title":"Рис с овощами","minutes":25,"ingredients":{"rice":100,"vegetables":150},"steps":["Отвари рис по инструкции на упаковке.","Приготовь овощи и смешай с рисом."]},
     {"recipe_id":"vegetable-couscous","title":"Кускус с овощами","minutes":10,"ingredients":{"couscous":90,"vegetables":120},"steps":["Залей кускус кипятком по инструкции и накрой.","Пока кускус набухает, протуши овощи под крышкой и смешай их с кускусом."]},
     {"recipe_id":"bean-flatbread","title":"Лепёшка с фасолью и овощами","minutes":15,"ingredients":{"flatbreads":1,"beans":120,"vegetables":100},"steps":["Протуши овощи, добавь фасоль и прогрей начинку.","Разомни часть фасоли, выложи начинку на тёплую лепёшку и сверни."]},
-    {"recipe_id":"buckwheat-egg","title":"Гречка с яйцом и овощами","minutes":30,"ingredients":{"buckwheat":90,"eggs":2,"vegetables":130},"steps":["Отвари гречку по инструкции на упаковке.","Протуши овощи, добавь яйца и перемешивай до полного схватывания.","Смешай гречку с овощами и яйцом."]}
+    {"recipe_id":"buckwheat-egg","title":"Гречка с яйцом и овощами","minutes":30,"ingredients":{"buckwheat":90,"eggs":2,"vegetables":130},"steps":["Отвари гречку по инструкции на упаковке.","Протуши овощи, добавь яйца и перемешивай до полного схватывания.","Смешай гречку с овощами и яйцом."]},
+    {"recipe_id":"tomato-pasta","title":"Паста с томатами и сыром","minutes":20,"ingredients":{"pasta":100,"tomatoes-canned":150,"cheese":30},"steps":["Отвари макароны по инструкции.","Прогрей томаты до загустения, смешай с макаронами и посыпь тёртым сыром."]},
+    {"recipe_id":"tuna-toast","title":"Тосты с тунцом и огурцом","minutes":10,"ingredients":{"bread":90,"tuna":90,"cucumber":80},"steps":["Подсуши хлеб на сухой сковороде.","Слей жидкость из тунца, разомни его вилкой и выложи на хлеб с ломтиками огурца."]},
+    {"recipe_id":"chickpea-salad","title":"Салат с нутом и огурцом","minutes":10,"ingredients":{"chickpeas":180,"cucumber":120,"onion":25},"steps":["Промой нут и дай воде стечь.","Нарежь огурец и лук, смешай с нутом."]},
+    {"recipe_id":"lentil-soup","title":"Суп из красной чечевицы","minutes":25,"ingredients":{"lentils":100,"carrots":80,"onion":50},"steps":["Промой чечевицу, нарежь морковь и лук мелкими кубиками.","Залей 350 мл воды и вари около 20 минут до мягкости."]},
+    {"recipe_id":"mushroom-buckwheat","title":"Гречка с шампиньонами","minutes":25,"ingredients":{"buckwheat":100,"mushrooms":150,"onion":50},"steps":["Отвари гречку по инструкции.","Потуши нарезанные грибы и лук в небольшом количестве воды, затем смешай с гречкой."]},
+    {"recipe_id":"chicken-mash","title":"Курица с картофельным пюре","minutes":35,"ingredients":{"chicken":160,"potatoes":250,"cream":50},"steps":["Отвари очищенный картофель и разомни с тёплыми сливками.","Нарежь филе, потуши под крышкой с небольшим количеством воды до 74 °C в центре и подай с пюре."]},
+    {"recipe_id":"chicken-bulgur","title":"Булгур с курицей и овощами","minutes":30,"ingredients":{"bulgur":90,"chicken":150,"vegetables":150},"steps":["Отвари булгур по инструкции.","Нарежь курицу и потуши с овощами до 74 °C в центре кусочков. Смешай с булгуром."]},
+    {"recipe_id":"spinach-pasta","title":"Паста со шпинатом в сливках","minutes":20,"ingredients":{"pasta":100,"spinach":130,"cream":100},"steps":["Отвари макароны по инструкции.","Прогрей шпинат на сковороде, добавь сливки и доведи до лёгкого кипения. Смешай с макаронами."]},
+    {"recipe_id":"carrot-egg-rice","title":"Рис с морковью и яйцом","minutes":25,"ingredients":{"rice":90,"carrots":80,"eggs":2},"steps":["Отвари рис. Натри морковь и протуши с ложкой воды.","Добавь яйца, перемешивай до полного схватывания и соедини с рисом."]},
+    {"recipe_id":"cabbage-beans","title":"Тушёная капуста с фасолью","minutes":30,"ingredients":{"cabbage":250,"beans":150,"tomatoes-canned":120,"onion":40},"steps":["Нашинкуй капусту и лук, туши под крышкой с небольшим количеством воды до мягкости.","Добавь томаты и промытую фасоль, прогрей ещё 5 минут."]}
   ]
 }

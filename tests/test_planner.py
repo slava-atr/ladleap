@@ -127,15 +127,15 @@ class PlannerTests(unittest.TestCase):
         catalog = read_json("data/catalog.json")
         original_request = API_DEMO["create_request"]
         original_plan = build_plan(catalog, original_request)
-        self.assertEqual(original_plan["total_rub"], 230)
+        self.assertEqual(original_plan["total_rub"], 200)
         self.assertEqual(
             [meal["recipe_id"] for meal in original_plan["meals"]],
-            ["vegetable-couscous"] * 3,
+            ["lentil-soup"] * 3,
         )
 
         request = {**original_request, "pantry": ["beans"]}
         initial_plan = build_plan(catalog, request)
-        self.assertEqual(initial_plan["total_rub"], 90)
+        self.assertEqual(initial_plan["total_rub"], 110)
         self.assertEqual([meal["recipe_id"] for meal in initial_plan["meals"]], ["beans-rice"] * 3)
 
         preview = API_DEMO["preview_request"]
@@ -147,10 +147,10 @@ class PlannerTests(unittest.TestCase):
             if meal["day"] != preview["day"]
         }
         updated_plan = build_plan(catalog, updated_request, fixed_meals)
-        self.assertEqual(updated_plan["total_rub"], 320)
+        self.assertEqual(updated_plan["total_rub"], 350)
         self.assertEqual(
             [meal["recipe_id"] for meal in updated_plan["meals"]],
-            ["beans-rice", "vegetable-couscous", "beans-rice"],
+            ["beans-rice", "chickpea-salad", "beans-rice"],
         )
 
     def test_ties_follow_recipe_ids(self):

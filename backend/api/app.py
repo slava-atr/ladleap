@@ -95,6 +95,20 @@ def create_app(database_path=None, *, assistant=extract_change, frontend_path=RO
     def products():
         return catalog["products"]
 
+    @app.get("/api/recipes")
+    def recipe_prices():
+        pack_rates = {
+            item["product_id"]: item["pack_price_rub"] / item["pack_size"]
+            for item in catalog["products"]
+        }
+        return {
+            recipe["recipe_id"]: round(sum(
+                amount * pack_rates[product_id]
+                for product_id, amount in recipe["ingredients"].items()
+            ))
+            for recipe in catalog["recipes"]
+        }
+
     @app.post("/api/plan")
     def create_plan(inputs: PlanRequest):
         request = inputs.model_dump()
