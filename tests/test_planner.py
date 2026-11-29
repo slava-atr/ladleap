@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from backend.planner.meal_plan import build_plan
 
@@ -125,18 +126,13 @@ class PlannerTests(unittest.TestCase):
 
     def test_expanded_catalog_demo(self):
         catalog = read_json("data/catalog.json")
-        original_request = API_DEMO["create_request"]
-        original_plan = build_plan(catalog, original_request)
-        self.assertEqual(original_plan["total_rub"], 200)
-        self.assertEqual(
-            [meal["recipe_id"] for meal in original_plan["meals"]],
-            ["lentil-soup"] * 3,
-        )
-
-        request = {**original_request, "pantry": ["beans"]}
+        request = {**API_DEMO["create_request"], "budget_rub": 900}
         initial_plan = build_plan(catalog, request)
-        self.assertEqual(initial_plan["total_rub"], 110)
-        self.assertEqual([meal["recipe_id"] for meal in initial_plan["meals"]], ["beans-rice"] * 3)
+        self.assertEqual(initial_plan["total_rub"], 690)
+        self.assertEqual(
+            [meal["recipe_id"] for meal in initial_plan["meals"]],
+            ["beef-patties--pasta", "lentil-soup", "navy-pasta"],
+        )
 
         preview = API_DEMO["preview_request"]
         monday, _, wednesday = request["days"]
@@ -147,11 +143,73 @@ class PlannerTests(unittest.TestCase):
             if meal["day"] != preview["day"]
         }
         updated_plan = build_plan(catalog, updated_request, fixed_meals)
-        self.assertEqual(updated_plan["total_rub"], 350)
+        self.assertEqual(updated_plan["total_rub"], 730)
         self.assertEqual(
             [meal["recipe_id"] for meal in updated_plan["meals"]],
-            ["beans-rice", "chickpea-salad", "beans-rice"],
+            ["beef-patties--pasta", "chickpea-salad", "navy-pasta"],
         )
+
+        self.assertIsNone(build_plan(catalog, {**request, "exclude": catalog["meat_products"]}))
+
+    def test_single_day_can_pick_either_group(self):
+        catalog = read_json("data/catalog.json")
+        request = {
+            "budget_rub": 600,
+            "days": [{"day": "сегодня", "max_minutes": 25}],
+            "exclude": [],
+            "pantry": [],
+        }
+        with patch("backend.planner.meal_plan.choice", side_effect=lambda options: (
+            options[0] if isinstance(options[0], list) else
+            next(plan for plan in options if plan["meals"][0]["recipe_id"] == "cream-chicken--rice")
+        )):
+            meat = build_plan(catalog, request)
+        self.assertEqual(meat["meals"][0]["recipe_id"], "cream-chicken--rice")
+        self.assertEqual({item["product_id"] for item in meat["shopping"]}, {"chicken", "cream", "onion", "rice"})
+
+        with patch("backend.planner.meal_plan.choice", side_effect=lambda options: options[-1]):
+            meatless = build_plan(catalog, request)
+        self.assertTrue(set(catalog["meat_products"]).isdisjoint(
+            item["product_id"] for item in meatless["shopping"]
+        ))
+        excluded = build_plan(catalog, {**request, "exclude": catalog["meat_products"]})
+        self.assertIsNotNone(excluded)
+        self.assertTrue(set(catalog["meat_products"]).isdisjoint(
+            item["product_id"] for item in excluded["shopping"]
+        ))
+
+    def test_pantry_prefers_fewer_purchases_then_lower_cost(self):
+        catalog = read_json("data/catalog.json")
+        request = {
+            "budget_rub": 500,
+            "days": [{"day": "сегодня", "max_minutes": 25}],
+            "exclude": [],
+            "pantry": ["spinach", "cream"],
+        }
+        plan = build_plan(catalog, request)
+        self.assertEqual(plan["meals"][0]["recipe_id"], "spinach-pasta")
+        self.assertEqual(plan["shopping"], [
+            {"product_id": "pasta", "needed": 100, "packs": 1, "subtotal_rub": 70},
+        ])
+
+        three_days = {**API_DEMO["create_request"], "budget_rub": 900, "pantry": ["spinach", "cream"]}
+        plan = build_plan(catalog, three_days)
+        self.assertLessEqual(plan["total_rub"], 900)
+        self.assertEqual(len({meal["recipe_id"].split("--")[0] for meal in plan["meals"]}), 3)
+
+    def test_zero_budget_requires_all_ingredients_at_home(self):
+        catalog = read_json("data/catalog.json")
+        request = {
+            "budget_rub": 0,
+            "days": [{"day": "сегодня", "max_minutes": 25}],
+            "exclude": [],
+            "pantry": ["spinach", "cream"],
+        }
+        self.assertIsNone(build_plan(catalog, request))
+        plan = build_plan(catalog, {**request, "pantry": [*request["pantry"], "pasta"]})
+        self.assertEqual(plan["meals"][0]["recipe_id"], "spinach-pasta")
+        self.assertEqual(plan["shopping"], [])
+        self.assertEqual(plan["total_rub"], 0)
 
     def test_ties_follow_recipe_ids(self):
         request = {

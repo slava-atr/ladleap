@@ -1,11 +1,40 @@
 const state = {
   products: [],
   portionPrices: {},
+  plans: [],
+  selectedPlanId: null,
   plan: null,
   serverUnavailable: false,
 };
 
 const $ = (selector) => document.querySelector(selector);
+
+const themeButtons = document.querySelectorAll("[data-set-theme]");
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.setTheme === theme));
+  });
+}
+
+try {
+  applyTheme(localStorage.getItem("ladleap-theme") === "light" ? "light" : "dark");
+} catch {
+  applyTheme("dark");
+}
+
+themeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const theme = button.dataset.setTheme;
+    applyTheme(theme);
+    try {
+      localStorage.setItem("ladleap-theme", theme);
+    } catch {
+      // The current page can still switch themes when storage is unavailable.
+    }
+  });
+});
 
 async function apiRequest(url, options = {}) {
   let response;
@@ -85,13 +114,14 @@ function renderProductOptions() {
 }
 
 async function loadInitial() {
-  $("#global-status").textContent = "Загружаем сохранённый план";
+  $("#global-status").textContent = "Загружаем сохранённые планы";
+  $("#create-submit").disabled = true;
   $("#pantry-status").textContent = "Загружаем продукты";
   $("#exclude-status").textContent = "Загружаем продукты";
 
   const [productsResult, planResult, pricesResult] = await Promise.allSettled([
     apiRequest("/api/products"),
-    apiRequest("/api/plan"),
+    apiRequest("/api/plans"),
     apiRequest("/api/recipes"),
   ]);
 
@@ -105,21 +135,19 @@ async function loadInitial() {
   }
 
   if (planResult.status === "fulfilled") {
-    state.plan = planResult.value;
-    renderSavedPlan();
-  } else if (planResult.status === "rejected" && planResult.reason.status === 404) {
-    $("#saved-plan").hidden = true;
-    $("#global-status").textContent = "Плана пока нет";
+    state.plans = planResult.value;
+    selectSavedPlan(state.plans[0]?.id);
   } else {
     showServerUnavailable();
   }
 
   if (productsResult.status === "fulfilled" && planResult.status === "fulfilled") {
-    $("#global-status").textContent = "";
+    $("#global-status").textContent = state.plans.length ? "" : "Сохранённых планов пока нет";
   }
-  if (planResult.status === "rejected" && planResult.reason.status === 404 && productsResult.status === "fulfilled") {
-    $("#global-status").textContent = "Плана пока нет";
-  }
+  $("#create-submit").disabled = false;
+  $("#catalog-toggle").disabled = false;
+  $("#combinations-toggle").disabled = false;
+  $("#sides-toggle").disabled = false;
 }
 
 function showServerUnavailable() {
@@ -180,8 +208,8 @@ $("#create-form").addEventListener("submit", async (event) => {
   clearCreateErrors();
   let valid = true;
 
-  if (!positiveInteger(budget)) {
-    $("#budget-error").textContent = "Введите целое положительное число";
+  if (!/^\d+$/.test(budget) || !Number.isSafeInteger(Number(budget))) {
+    $("#budget-error").textContent = "Введите целое число от 0";
     valid = false;
   }
   const selectedDays = new Set();
@@ -220,13 +248,14 @@ $("#create-form").addEventListener("submit", async (event) => {
   };
 
   try {
-    const plan = await apiRequest("/api/plan", {
+    const saved = await apiRequest("/api/plans", {
       method: "POST",
       body: JSON.stringify(request),
     });
-    state.plan = plan;
+    state.plans.unshift(saved);
     state.serverUnavailable = false;
-    renderSavedPlan();
+    $("#global-status").textContent = "";
+    selectSavedPlan(saved.id);
     $("#saved-title").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
     showCreateError(error);
@@ -273,16 +302,23 @@ function shoppingHtml(shopping, total) {
 
 const mealPhotoOrder = [
   "beans-rice", "egg-vegetables", "vegetable-rice", "vegetable-couscous",
-  "bean-flatbread", "buckwheat-egg", "tomato-pasta", "tuna-toast",
-  "chickpea-salad", "lentil-soup", "mushroom-buckwheat", "chicken-mash",
+  null, "buckwheat-egg", "tomato-pasta", "tuna-toast",
+  "chickpea-salad", "lentil-soup", "mushroom-buckwheat", null,
   "chicken-bulgur", "spinach-pasta", "carrot-egg-rice", "cabbage-beans",
+  "navy-pasta", "cream-chicken", "stewed-beef-liver", "tomato-meatballs",
+  "stuffed-peppers", "beef-patties", null, null,
+  "side:rice", "side:buckwheat", "side:pasta", "side:mash", "side:fried-potatoes", "side:stewed-vegetables",
+  "side:couscous", "side:barley", "side:lentils", "side:bulgur",
 ];
 
 function mealPhotoHtml(meal) {
-  const index = mealPhotoOrder.indexOf(meal.recipe_id);
+  const photoId = meal.side_id ? `side:${meal.side_id}` : meal.recipe_id?.split("--")[0];
+  const columns = 6;
+  const rows = 6;
+  const index = mealPhotoOrder.indexOf(photoId);
   if (index < 0) return "";
-  const x = (index % 4) * 100 / 3;
-  const y = Math.floor(index / 4) * 100 / 3;
+  const x = (index % columns) * 100 / (columns - 1);
+  const y = Math.floor(index / columns) * 100 / (rows - 1);
   return `<div class="meal-photo" role="img" aria-label="${escapeHtml(meal.title)}"
     style="background-position: ${x}% ${y}%"></div>`;
 }
@@ -294,6 +330,132 @@ function portionPriceHtml(meal) {
     : "";
 }
 
+function renderPlanOptions() {
+  const options = state.plans.map(({ id: planId, number = planId, plan }) => {
+    const days = plan.meals.map((meal) => meal.day).join(", ");
+    return new Option(`План №${number} · ${days} · ${plan.total_rub} ₽`, planId);
+  });
+  $("#saved-plan-select").replaceChildren(...options);
+  $("#saved-plan-select").value = String(state.selectedPlanId);
+}
+
+function selectSavedPlan(id) {
+  const selected = state.plans.find((entry) => entry.id === id);
+  state.selectedPlanId = selected?.id ?? null;
+  state.plan = selected?.plan ?? null;
+  renderPlanOptions();
+  $("#saved-plan").hidden = !selected;
+  if (selected) {
+    renderSavedPlan();
+  } else {
+    $("#day-cards").replaceChildren();
+    $("#shopping").replaceChildren();
+  }
+}
+
+$("#saved-plan-select").addEventListener("change", (event) => {
+  selectSavedPlan(Number(event.currentTarget.value));
+});
+
+$("#delete-plan").addEventListener("click", async (event) => {
+  const selected = state.plans.find((entry) => entry.id === state.selectedPlanId);
+  if (!selected || !window.confirm(`Удалить план №${selected.number ?? selected.id}?`)) return;
+  const id = selected.id;
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    await apiRequest(`/api/plans/${id}`, { method: "DELETE" });
+    state.plans = state.plans.filter((entry) => entry.id !== id);
+    selectSavedPlan(state.selectedPlanId === id ? state.plans[0]?.id : state.selectedPlanId);
+    const status = state.plan ? $("#plan-status") : $("#global-status");
+    status.textContent = "План удалён";
+  } catch (error) {
+    $("#plan-status").textContent = `Не удалось удалить план. ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+function bindCatalogToggle(buttonId, panelId, containerId, statusId, url, openLabel) {
+  $(buttonId).addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const panel = $(panelId);
+    panel.hidden = !panel.hidden;
+    button.setAttribute("aria-expanded", String(!panel.hidden));
+    button.textContent = panel.hidden ? openLabel : "Скрыть каталог";
+    const container = $(containerId);
+    if (panel.hidden || container.hasChildNodes()) return;
+
+    const status = $(statusId);
+    button.disabled = true;
+    status.textContent = "Загружаем рецепты";
+    try {
+      const recipes = await apiRequest(url);
+      container.innerHTML = recipes.map((recipe) => `
+        <article class="day-card">
+          ${recipe.main_id
+            ? `<h3>${escapeHtml(recipe.title)}</h3>${mealDishesHtml(recipe)}`
+            : `${mealPhotoHtml(recipe)}<h3>${escapeHtml(recipe.title)}</h3>`}
+          <div class="meal-meta meal-summary"><span>${escapeHtml(recipe.minutes)} мин</span><span>≈ ${escapeHtml(recipe.portion_price_rub)} ₽ за порцию</span></div>
+          ${recipe.side_options?.length
+            ? `<p class="side-note">Гарниры в подборе: ${escapeHtml(recipe.side_options.join(", "))}</p>`
+            : sideSuggestionHtml(recipe)}
+          <details>
+            <summary>Ингредиенты и рецепт</summary>
+            <ul>${Object.entries(recipe.ingredients).map(([id, amount]) => `
+              <li>${escapeHtml(productName(id))} — ${escapeHtml(amount)} ${escapeHtml(productUnit(id))}</li>
+            `).join("")}</ul>
+            <ol>${recipe.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
+          </details>
+        </article>
+      `).join("");
+      status.textContent = "";
+    } catch (error) {
+      status.textContent = `Не удалось загрузить рецепты. ${error.message}`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+bindCatalogToggle("#catalog-toggle", "#recipe-catalog", "#catalog-recipes", "#catalog-status", "/api/recipe-catalog", "Показать все рецепты");
+bindCatalogToggle("#combinations-toggle", "#combination-catalog", "#combination-recipes", "#combinations-status", "/api/combination-catalog", "Показать мясо с гарниром");
+bindCatalogToggle("#sides-toggle", "#side-catalog", "#side-recipes", "#sides-status", "/api/side-catalog", "Показать гарниры");
+
+function sideSuggestionHtml(meal) {
+  return meal.side_suggestion
+    ? `<p class="side-note">${escapeHtml(meal.side_suggestion)}. Гарнир считается отдельно.</p>`
+    : "";
+}
+
+function mealDishesHtml(meal) {
+  // Saved plans identify a pairing as main--side and store both names in the title.
+  const [recipeId, sideId] = meal.recipe_id.split("--");
+  const [mainTitle, sideTitle] = meal.title.split(" + ");
+  if (!sideId || !sideTitle) {
+    return `<div class="meal-overview">
+      ${mealPhotoHtml(meal)}
+      <h4>${escapeHtml(meal.title)}</h4>
+    </div>`;
+  }
+
+  const dishes = [
+    { side_id: sideId, title: sideTitle, label: "Гарнир" },
+    { recipe_id: recipeId, title: mainTitle, label: "Мясное блюдо" },
+  ];
+  return `<div class="meal-dishes">
+    ${dishes.map((dish) => `
+      <div class="meal-dish meal-overview">
+        ${mealPhotoHtml(dish)}
+        <div>
+          <p class="meal-day">${dish.label}</p>
+          <h4>${escapeHtml(dish.title)}</h4>
+        </div>
+      </div>
+    `).join("")}
+  </div>`;
+}
+
 function renderSavedPlan() {
   if (!state.plan) return;
   $("#saved-plan").hidden = false;
@@ -301,14 +463,10 @@ function renderSavedPlan() {
 
   $("#day-cards").innerHTML = state.plan.meals.map((meal) => `
     <article class="day-card" data-day="${escapeHtml(meal.day)}">
-      <div class="meal-overview">
-        ${mealPhotoHtml(meal)}
-        <div>
-          <p class="meal-day">${escapeHtml(meal.day)}</p>
-          <h3>${escapeHtml(meal.title)}</h3>
-          <div class="meal-meta"><span>${escapeHtml(meal.minutes)} мин</span>${portionPriceHtml(meal)}</div>
-        </div>
-      </div>
+      <h3 class="meal-day">${escapeHtml(meal.day)}</h3>
+      ${mealDishesHtml(meal)}
+      <div class="meal-meta meal-summary"><span>${escapeHtml(meal.minutes)} мин</span>${portionPriceHtml(meal)}</div>
+      ${sideSuggestionHtml(meal)}
       <div class="day-card-actions">
         <button class="button recipe-toggle" type="button" aria-expanded="false" aria-controls="recipe-${escapeHtml(meal.recipe_id)}-${escapeHtml(meal.day)}">Показать рецепт</button>
         <button class="button replace-toggle" type="button" aria-expanded="false">Изменить</button>
@@ -406,11 +564,11 @@ async function previewReplacement(event, container, day) {
   container.querySelector(".replace-cancel").disabled = true;
 
   try {
-    const preview = await apiRequest("/api/plan/preview", {
+    const preview = await apiRequest(`/api/plan/preview?plan_id=${state.selectedPlanId}`, {
       method: "POST",
       body: JSON.stringify({ day, max_minutes: Number(value) }),
     });
-    renderPreview(container, preview);
+    if (container.isConnected) renderPreview(container, preview);
   } catch (caught) {
     showPreviewError(container, caught);
   } finally {
@@ -467,10 +625,9 @@ function renderPreview(container, preview) {
       <p><strong>${differenceText}</strong></p>
     </div>
     <h4>Новый рецепт</h4>
-    <div class="preview-meal">
-      ${mealPhotoHtml(newMeal)}
-      <div class="meal-meta">${portionPriceHtml(newMeal)}</div>
-    </div>
+    ${mealDishesHtml(newMeal)}
+    <div class="meal-meta meal-summary">${portionPriceHtml(newMeal)}</div>
+    ${sideSuggestionHtml(newMeal)}
     <ol>${newMeal.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
     <div class="preview-shopping">
       <h4>Новая корзина</h4>
@@ -489,6 +646,7 @@ function renderPreview(container, preview) {
 }
 
 async function confirmReplacement(previewBlock, proposalId) {
+  const id = state.selectedPlanId;
   const confirmButton = previewBlock.querySelector(".confirm-submit");
   const cancelButton = previewBlock.querySelector(".preview-cancel");
   const error = previewBlock.querySelector(".preview-confirm-error");
@@ -502,8 +660,14 @@ async function confirmReplacement(previewBlock, proposalId) {
       method: "POST",
       body: JSON.stringify({ proposal_id: proposalId }),
     });
-    state.plan = plan;
-    renderSavedPlan();
+    const saved = state.plans.find((entry) => entry.id === id);
+    if (!saved) return;
+    saved.plan = plan;
+    if (state.selectedPlanId !== id) {
+      renderPlanOptions();
+      return;
+    }
+    selectSavedPlan(id);
     $("#plan-status").textContent = "План и корзина сохранены";
     $("#saved-title").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (caught) {
