@@ -1,0 +1,149 @@
+:root {
+  color: #1d2521;
+  background: #f4f1e8;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+button, input { font: inherit; }
+
+.page {
+  width: min(960px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 64px;
+}
+
+.page-header { margin-bottom: 24px; }
+.page-header h1 { margin: 0 0 4px; font-size: 40px; }
+.page-header p { margin: 4px 0; }
+.price-note { color: #60675f; }
+
+.panel, .saved-plan {
+  background: #fff;
+  border: 1px solid #d8d6cc;
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 16px;
+}
+
+.panel h2, .saved-plan h2 { margin-top: 0; }
+
+.mode-field, fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.mode-field { margin-bottom: 16px; }
+.mode-field legend, fieldset legend, .field > label { font-weight: 700; }
+
+.mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.mode-options label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.mode-options input { margin-right: 8px; }
+
+.field { margin: 12px 0; }
+.field > label { display: block; margin-bottom: 6px; }
+.field input[type="number"] {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #777;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.limits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.field-error, .form-error { min-height: 20px; margin: 5px 0 0; color: #9b2525; }
+
+.product-options {
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid #c9c8bf;
+  border-radius: 8px;
+  margin-top: 8px;
+  padding: 4px 10px;
+}
+.product-options label { display: block; padding: 8px 0; }
+.product-options input { margin-right: 8px; }
+.product-status { margin: 6px 0 0; color: #60675f; }
+
+.button {
+  min-height: 44px;
+  border: 1px solid #4c514d;
+  border-radius: 8px;
+  background: #fff;
+  color: #1d2521;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.button.primary { background: #205b43; border-color: #205b43; color: #fff; }
+.button:disabled { opacity: 0.58; cursor: wait; }
+.button:focus-visible, input:focus-visible { outline: 3px solid #e2a93b; outline-offset: 2px; }
+
+.status { min-height: 24px; color: #9b2525; }
+.status:empty { min-height: 0; }
+
+.day-cards { display: grid; gap: 12px; }
+.day-card {
+  border: 1px solid #d5d4ca;
+  border-radius: 10px;
+  padding: 16px;
+}
+.day-card h3 { margin: 0 0 8px; }
+.day-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.recipe-steps { margin: 12px 0 0 20px; padding: 0; }
+
+.shopping { margin-top: 16px; border-top: 2px solid #d5d4ca; padding-top: 16px; }
+.shopping h3 { margin: 0 0 8px; }
+.shopping-list { list-style: none; margin: 0; padding: 0; }
+.shopping-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid #e5e3da; }
+.shopping-list strong { grid-row: 1 / 3; }
+.shopping-total { margin: 12px 0 0; font-size: 20px; }
+
+.replace-form {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #bbb;
+  border-radius: 8px;
+  background: #fafafa;
+}
+.replace-form[hidden] { display: none; }
+.replace-actions { display: flex; gap: 8px; margin-top: 12px; }
+.preview { margin-top: 16px; border-top: 1px solid #bbb; padding-top: 16px; }
+.preview h4 { margin: 12px 0 6px; }
+.preview-comparison p { margin: 4px 0; }
+.preview-error { color: #9b2525; }
+.confirm-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+@media (max-width: 600px) {
+  .page { width: calc(100% - 24px); padding-top: 20px; }
+  .page-header h1 { font-size: 32px; }
+  .panel, .saved-plan { padding: 16px; }
+  .mode-options { grid-template-columns: 1fr 1fr; }
+  .limits { grid-template-columns: 1fr; }
+  .three-day-only { display: block; }
+  .three-day-only[hidden] { display: none; }
+  .day-card-actions { align-items: stretch; }
+  .day-card-actions .button { flex: 1 1 120px; }
+  .replace-actions, .confirm-actions {
+    position: sticky;
+    bottom: 0;
+    background: #fafafa;
+    padding: 8px 0;
+  }
+  .replace-actions .button, .confirm-actions .button { flex: 1; }
+  .shopping-list li { grid-template-columns: 1fr; }
+  .shopping-list strong { grid-row: auto; }
+}
