@@ -1,12 +1,15 @@
 import json
+import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from backend.api.assistant import AssistantUnavailable, extract_change
 from backend.planner.meal_plan import build_plan
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +19,19 @@ class Day(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     day: str = Field(min_length=1)
     max_minutes: int = Field(gt=0)
+
+
+class ManualPreview(Day):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ExtractedChange(ManualPreview):
+    model_config = ConfigDict(strict=True)
+
+
+class MessagePreview(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    message: str = Field(min_length=1)
 
 
 class PlanRequest(BaseModel):
@@ -36,7 +52,9 @@ class ConfirmRequest(BaseModel):
     proposal_id: str
 
 
-def create_app(database_path=ROOT / "ladleap.sqlite3"):
+def create_app(database_path=None, *, assistant=extract_change, frontend_path=ROOT / "frontend"):
+    if database_path is None:
+        database_path = os.getenv("LADLEAP_DB_PATH") or ROOT / "ladleap.sqlite3"
     catalog = json.loads((ROOT / "data/catalog.json").read_text(encoding="utf-8"))
     app = FastAPI(title="Ladleap")
 
@@ -91,10 +109,34 @@ def create_app(database_path=ROOT / "ladleap.sqlite3"):
             return get_saved(db)[2]
 
     @app.post("/api/plan/preview")
-    def preview(change: Day):
+    def preview(change: ManualPreview | MessagePreview):
+        assistant_revision = None
+        if isinstance(change, MessagePreview):
+            with connect() as db:
+                assistant_revision, saved_request, _ = get_saved(db)
+            days = [day["day"] for day in saved_request["days"]]
+            try:
+                extracted = assistant(change.message, days)
+            except AssistantUnavailable as error:
+                raise HTTPException(503, detail={
+                    "code": "assistant_unavailable",
+                    "message": "Ассистент недоступен. Укажите день и время вручную.",
+                }) from error
+            try:
+                change = ExtractedChange.model_validate(extracted)
+                if change.day not in days:
+                    raise ValueError("Дня нет в плане.")
+            except ValueError as error:
+                raise HTTPException(422, detail={
+                    "code": "clarification_needed",
+                    "message": "Уточните один день из плана и новый лимит в минутах.",
+                }) from error
+
         with connect() as db, db:
             db.execute("BEGIN IMMEDIATE")
             revision, request, previous = get_saved(db)
+            if assistant_revision is not None and revision != assistant_revision:
+                raise HTTPException(409, "План изменился. Повторите замену.")
             for index, day in enumerate(request["days"]):
                 if day["day"] == change.day:
                     request["days"][index] = change.model_dump()
@@ -129,4 +171,6 @@ def create_app(database_path=ROOT / "ladleap.sqlite3"):
             save(db, request, result)
         return result
 
+    if frontend_path.is_dir():
+        app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")
     return app
