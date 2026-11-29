@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ladleap</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <h1>Ladleap</h1>
+        <p>Подбор ужинов и общей корзины</p>
+        <p class="price-note">Учебные цены. Оценка порции учитывает расход продуктов, корзина — целые упаковки.</p>
+      </header>
+
+      <div id="global-status" class="status" role="status" aria-live="polite"></div>
+
+      <section class="panel" aria-labelledby="create-title">
+        <h2 id="create-title">Собрать план</h2>
+        <form id="create-form" novalidate>
+          <fieldset class="mode-field">
+            <legend>Режим</legend>
+            <div class="mode-options">
+              <label><input type="radio" name="mode" value="1" checked> 1 день</label>
+              <label><input type="radio" name="mode" value="3"> 3 дня</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="budget">Бюджет на корзину, ₽</label>
+            <input id="budget" name="budget" type="number" inputmode="numeric" min="1" step="1" required>
+            <p class="field-error" id="budget-error"></p>
+          </div>
+
+          <div id="limits" class="limits">
+            <div class="field plan-day">
+              <label for="weekday-1">День недели</label>
+              <select id="weekday-1" aria-describedby="weekday-1-error"></select>
+              <p class="field-error" id="weekday-1-error"></p>
+              <label for="minutes-1">Лимит времени, мин</label>
+              <input id="minutes-1" type="number" inputmode="numeric" min="1" step="1" required>
+              <p class="field-error" id="minutes-1-error"></p>
+            </div>
+            <div class="field plan-day" hidden>
+              <label for="weekday-2">День недели</label>
+              <select id="weekday-2" aria-describedby="weekday-2-error" disabled></select>
+              <p class="field-error" id="weekday-2-error"></p>
+              <label for="minutes-2">Лимит времени, мин</label>
+              <input id="minutes-2" type="number" inputmode="numeric" min="1" step="1" disabled>
+              <p class="field-error" id="minutes-2-error"></p>
+            </div>
+            <div class="field plan-day" hidden>
+              <label for="weekday-3">День недели</label>
+              <select id="weekday-3" aria-describedby="weekday-3-error" disabled></select>
+              <p class="field-error" id="weekday-3-error"></p>
+              <label for="minutes-3">Лимит времени, мин</label>
+              <input id="minutes-3" type="number" inputmode="numeric" min="1" step="1" disabled>
+              <p class="field-error" id="minutes-3-error"></p>
+            </div>
+          </div>
+
+          <div class="product-fields">
+            <fieldset class="field">
+              <legend>Уже есть дома</legend>
+              <p class="product-status" id="pantry-status" role="status">Загружаем продукты</p>
+              <div id="pantry-options" class="product-options"></div>
+            </fieldset>
+            <fieldset class="field">
+              <legend>Исключить продукты</legend>
+              <p class="product-status" id="exclude-status" role="status">Загружаем продукты</p>
+              <div id="exclude-options" class="product-options"></div>
+            </fieldset>
+          </div>
+
+          <p id="create-error" class="form-error" role="alert"></p>
+          <button id="create-submit" class="button primary" type="submit">Собрать план</button>
+        </form>
+      </section>
+
+      <section id="saved-plan" class="saved-plan" aria-labelledby="saved-title" hidden>
+        <h2 id="saved-title" tabindex="-1">Сохранённый план</h2>
+        <p class="plan-status">Сохранено на этом устройстве</p>
+        <p id="plan-status" class="status" role="status" aria-live="polite"></p>
+        <div id="day-cards" class="day-cards"></div>
+        <div id="shopping" class="shopping"></div>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
