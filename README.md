@@ -2,6 +2,31 @@
 
 ## Запуск
 
+### Windows (PowerShell)
+
+Установите Python 3 и откройте PowerShell в папке проекта, где находится `requirements.txt`.
+При первом запуске создайте виртуальное окружение и установите зависимости.
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Если команда `py` недоступна, используйте `python -m venv .venv`.
+
+Для запуска сервера выполните в том же терминале следующие команды.
+
+```powershell
+$env:LADLEAP_DB_PATH = "db.sqlite3"
+.\.venv\Scripts\python.exe -m uvicorn backend.api.app:create_app --factory
+```
+
+Когда Uvicorn сообщит о запуске, откройте [Ladleap](http://127.0.0.1:8000) в браузере.
+Оставьте терминал открытым. Для остановки сервера нажмите `Ctrl+C`.
+При следующем запуске достаточно повторить команды запуска сервера.
+
+### Linux и macOS
+
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
@@ -10,8 +35,7 @@ LADLEAP_DB_PATH=db.sqlite3 python -m uvicorn backend.api.app:create_app --factor
 ```
 
 Документация API открывается на [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
-Когда в `frontend/` появится `index.html`, страница будет доступна на
-[127.0.0.1:8000](http://127.0.0.1:8000). Используйте относительные адреса
+Страница доступна на [127.0.0.1:8000](http://127.0.0.1:8000). Используйте относительные адреса
 `/api/...` в клиенте. Для восстановления плана после перезапуска указывайте
 тот же файл SQLite. Имя `db.sqlite3` уже исключено из Git. Если сервер
 ранее запускался с настройками по умолчанию, его база находится в

@@ -9,12 +9,43 @@
   <body>
     <main class="page">
       <header class="page-header">
-        <h1>Ladleap</h1>
+        <div class="header-top">
+          <h1>Ladleap</h1>
+          <div class="theme-switch" role="group" aria-label="Тема оформления">
+            <button class="button theme-button" type="button" data-set-theme="light" aria-label="Светлая тема" aria-pressed="false" title="Светлая тема"><span aria-hidden="true">☀︎</span></button>
+            <button class="button theme-button" type="button" data-set-theme="dark" aria-label="Тёмная тема" aria-pressed="true" title="Тёмная тема"><span aria-hidden="true">☾</span></button>
+          </div>
+        </div>
         <p>Подбор ужинов и общей корзины</p>
         <p class="price-note">Учебные цены. Оценка порции учитывает расход продуктов, корзина — целые упаковки.</p>
       </header>
 
       <div id="global-status" class="status" role="status" aria-live="polite"></div>
+
+      <section class="panel" aria-labelledby="catalog-title">
+        <h2 id="catalog-title">Каталог блюд</h2>
+        <div class="catalog-actions">
+          <button id="catalog-toggle" class="button" type="button" aria-expanded="false" aria-controls="recipe-catalog" disabled>Показать все рецепты</button>
+          <button id="combinations-toggle" class="button" type="button" aria-expanded="false" aria-controls="combination-catalog" disabled>Показать мясо с гарниром</button>
+        </div>
+        <div id="recipe-catalog" hidden>
+          <p id="catalog-status" class="status" role="status"></p>
+          <div id="catalog-recipes" class="catalog-recipes"></div>
+        </div>
+        <div id="combination-catalog" hidden>
+          <p id="combinations-status" class="status" role="status"></p>
+          <div id="combination-recipes" class="catalog-recipes catalog-combinations"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="sides-title">
+        <h2 id="sides-title">Гарниры</h2>
+        <button id="sides-toggle" class="button" type="button" aria-expanded="false" aria-controls="side-catalog" disabled>Показать гарниры</button>
+        <div id="side-catalog" hidden>
+          <p id="sides-status" class="status" role="status"></p>
+          <div id="side-recipes" class="catalog-recipes"></div>
+        </div>
+      </section>
 
       <section class="panel" aria-labelledby="create-title">
         <h2 id="create-title">Собрать план</h2>
@@ -29,7 +60,7 @@
 
           <div class="field">
             <label for="budget">Бюджет на корзину, ₽</label>
-            <input id="budget" name="budget" type="number" inputmode="numeric" min="1" step="1" required>
+            <input id="budget" name="budget" type="number" inputmode="numeric" min="0" step="1" required>
             <p class="field-error" id="budget-error"></p>
           </div>
 
@@ -81,6 +112,13 @@
       <section id="saved-plan" class="saved-plan" aria-labelledby="saved-title" hidden>
         <h2 id="saved-title" tabindex="-1">Сохранённый план</h2>
         <p class="plan-status">Сохранено на этом устройстве</p>
+        <div class="plan-controls">
+          <div class="field">
+            <label for="saved-plan-select">Выбрать сохранённый план</label>
+            <select id="saved-plan-select"></select>
+          </div>
+          <button id="delete-plan" class="button" type="button">Удалить план</button>
+        </div>
         <p id="plan-status" class="status" role="status" aria-live="polite"></p>
         <div id="day-cards" class="day-cards"></div>
         <div id="shopping" class="shopping"></div>
