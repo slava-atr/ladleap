@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ladleap</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <h1>Ladleap</h1>
+        <p>Подбор ужинов и общей корзины</p>
+        <p class="price-note">Учебные цены и упаковки</p>
+      </header>
+
+      <div id="global-status" class="status" role="status" aria-live="polite"></div>
+
+      <section class="panel" aria-labelledby="create-title">
+        <h2 id="create-title">Собрать план</h2>
+        <form id="create-form" novalidate>
+          <fieldset class="mode-field">
+            <legend>Режим</legend>
+            <div class="mode-options">
+              <label><input type="radio" name="mode" value="1" checked> 1 день</label>
+              <label><input type="radio" name="mode" value="3"> 3 дня</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="budget">Бюджет на корзину, ₽</label>
+            <input id="budget" name="budget" type="number" inputmode="numeric" min="1" step="1" required>
+            <p class="field-error" id="budget-error"></p>
+          </div>
+
+          <div id="limits" class="limits">
+            <div class="field" data-limit="понедельник">
+              <label for="minutes-monday">Лимит времени, мин</label>
+              <input id="minutes-monday" name="minutes-monday" type="number" inputmode="numeric" min="1" step="1" required>
+              <p class="field-error" id="minutes-monday-error"></p>
+            </div>
+            <div class="field three-day-only" data-limit="вторник" hidden>
+              <label for="minutes-tuesday">Вторник, мин</label>
+              <input id="minutes-tuesday" name="minutes-tuesday" type="number" inputmode="numeric" min="1" step="1">
+              <p class="field-error" id="minutes-tuesday-error"></p>
+            </div>
+            <div class="field three-day-only" data-limit="среда" hidden>
+              <label for="minutes-wednesday">Среда, мин</label>
+              <input id="minutes-wednesday" name="minutes-wednesday" type="number" inputmode="numeric" min="1" step="1">
+              <p class="field-error" id="minutes-wednesday-error"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <fieldset>
+              <legend>Уже есть дома</legend>
+              <p class="product-status" id="pantry-status" role="status">Загружаем продукты</p>
+              <div id="pantry-options" class="product-options"></div>
+            </fieldset>
+          </div>
+
+          <div class="field">
+            <fieldset>
+              <legend>Исключить продукты</legend>
+              <p class="product-status" id="exclude-status" role="status">Загружаем продукты</p>
+              <div id="exclude-options" class="product-options"></div>
+            </fieldset>
+          </div>
+
+          <p id="create-error" class="form-error" role="alert"></p>
+          <button id="create-submit" class="button primary" type="submit">Собрать план</button>
+        </form>
+      </section>
+
+      <section id="saved-plan" class="saved-plan" aria-labelledby="saved-title" hidden>
+        <h2 id="saved-title" tabindex="-1">Сохранённый план</h2>
+        <p class="plan-status">Сохранено на этом устройстве</p>
+        <p id="plan-status" class="status" role="status" aria-live="polite"></p>
+        <div id="day-cards" class="day-cards"></div>
+        <div id="shopping" class="shopping"></div>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
