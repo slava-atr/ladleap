@@ -621,7 +621,7 @@ function renderPreview(container, preview) {
     <h3>Предпросмотр замены</h3>
     <div class="preview-comparison">
       <p><strong>Было:</strong> ${escapeHtml(oldMeal.title)}, стоимость корзины ${escapeHtml(state.plan.total_rub)} ₽</p>
-      <p><strong>Станет:</strong> ${escapeHtml(newMeal.title)}, новый лимит ${escapeHtml(newMeal.minutes)} мин</p>
+      <p><strong>Станет:</strong> ${escapeHtml(newMeal.title)}, время приготовления ${escapeHtml(newMeal.minutes)} мин</p>
       <p><strong>${differenceText}</strong></p>
     </div>
     <h4>Новый рецепт</h4>
