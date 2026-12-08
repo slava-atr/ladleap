@@ -15,14 +15,15 @@ from backend.planner.meal_plan import build_plan, dinner_recipes
 ROOT = Path(__file__).resolve().parents[2]
 
 
-class Day(BaseModel):
+class PlanDay(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     day: str = Field(min_length=1)
-    max_minutes: int = Field(gt=0)
+    max_minutes: int | None = Field(default=None, gt=0)
 
 
-class ManualPreview(Day):
+class ManualPreview(PlanDay):
     model_config = ConfigDict(extra="forbid")
+    max_minutes: int = Field(gt=0)
 
 
 class ExtractedChange(ManualPreview):
@@ -35,16 +36,16 @@ class MessagePreview(BaseModel):
 
 
 class PlanRequest(BaseModel):
-    budget_rub: int = Field(ge=0)
-    days: list[Day] = Field(min_length=1, max_length=3)
+    budget_rub: int | None = Field(default=None, ge=0)
+    days: list[PlanDay] = Field(min_length=1, max_length=3)
     exclude: list[str] = Field(default_factory=list)
     pantry: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def validate_days(self):
         names = {day.day for day in self.days}
-        if len(self.days) not in (1, 3) or len(names) != len(self.days):
-            raise ValueError("Укажите один или три разных дня.")
+        if len(names) != len(self.days):
+            raise ValueError("Названия дней должны быть разными.")
         return self
 
 
@@ -272,5 +273,12 @@ def create_app(database_path=None, *, assistant=extract_change, frontend_path=RO
         return json.loads(result)
 
     if frontend_path.is_dir():
-        app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")
+        class FrontendFiles(StaticFiles):
+            async def get_response(self, path, scope):
+                response = await super().get_response(path, scope)
+                if path in (".", "index.html", "app.js", "styles.css"):
+                    response.headers["Cache-Control"] = "no-cache"
+                return response
+
+        app.mount("/", FrontendFiles(directory=frontend_path, html=True), name="frontend")
     return app
