@@ -51,6 +51,15 @@ LADLEAP_DB_PATH=db.sqlite3 python -m uvicorn backend.api.app:create_app --factor
 ранее запускался с настройками по умолчанию, его база находится в
 `ladleap.sqlite3` в корне проекта.
 
+### Подтверждение MCP и материалы для защиты
+
+![Вызов инструмента microsoft_docs_search и ответ сервера Microsoft Learn MCP](docs/Ladleap_A2_MCP.png)
+
+Microsoft Learn MCP вызвали, чтобы уточнить, как проверить подготовленные изменения перед коммитом. Инструмент `microsoft_docs_search` вернул материалы Microsoft Learn, в том числе инструкцию по использованию `git status`.
+
+- [Отчёт по курсовой работе (PDF)](docs/Ladleap_report.pdf)
+- [Презентация к защите (PDF)](docs/Ladleap_pitch.pdf)
+
 ## Сценарий защиты
 
 1. Выберите «3 дня» и соберите план. Укажите бюджет 900 ₽ и по 25 минут на каждый день. Оставьте запасы и исключения пустыми. Корзина стоит 690 ₽.
@@ -92,7 +101,3 @@ LADLEAP_DB_PATH=db.sqlite3 python -m uvicorn backend.api.app:create_app --factor
 возвращает словарь с `day` и `max_minutes` либо пустой словарь,
 если нужно уточнение. Для имитации отказа функция поднимает
 `backend.api.assistant.AssistantUnavailable`.
-
-## Материалы для защиты
-
-- [Отчёт по курсовой работе (PDF)](docs/Ladleap_report.pdf)
