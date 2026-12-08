@@ -49,9 +49,10 @@ def build_plan(catalog, request, fixed_meals=None):
     options = []
     for day in request["days"]:
         fixed_recipe = fixed_meals.get(day["day"])
+        limit = day.get("max_minutes")
         day_options = [
             recipe for recipe in recipes_by_id.values()
-            if recipe["minutes"] <= day["max_minutes"]
+            if (limit is None or recipe["minutes"] <= limit)
             and not exclusions.intersection(recipe["ingredients"])
             and (fixed_recipe is None or recipe["recipe_id"] == fixed_recipe)
             and (fixed_recipe is not None or recipe["recipe_id"] not in sides_required)
@@ -66,11 +67,14 @@ def build_plan(catalog, request, fixed_meals=None):
     feasible_single = {True: [], False: []}
     fixed_mains = [main_ids.get(recipe_id, recipe_id) for recipe_id in fixed_meals.values()]
     min_distinct = len(options) - (len(fixed_mains) - len(set(fixed_mains)))
+    budget = request.get("budget_rub")
     for recipes in product(*options):
         recipe_ids = tuple(recipe["recipe_id"] for recipe in recipes)
         has_meat = any(recipe_id in meat_ids for recipe_id in recipe_ids)
-        if diverse and len(options) == 3:
-            if not has_meat or len({main_ids[recipe_id] for recipe_id in recipe_ids}) < min_distinct:
+        if diverse and len(options) > 1:
+            if len({main_ids[recipe_id] for recipe_id in recipe_ids}) < min_distinct:
+                continue
+            if len(options) == 3 and not has_meat:
                 continue
         amounts = Counter()
         for recipe in recipes:
@@ -92,7 +96,9 @@ def build_plan(catalog, request, fixed_meals=None):
 
         total = sum(item["subtotal_rub"] for item in shopping)
         key = (len(shopping) if pantry else 0, total, recipe_ids)
-        if total > request["budget_rub"] or (not random_single and best_key is not None and key >= best_key):
+        if budget is not None and total > budget:
+            continue
+        if not random_single and best_key is not None and key >= best_key:
             continue
         meals = [
             {

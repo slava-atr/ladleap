@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ladleap</title>
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./styles.css?v=product-search">
   </head>
   <body>
     <main class="page">
@@ -24,81 +24,76 @@
 
       <section class="panel" aria-labelledby="catalog-title">
         <h2 id="catalog-title">Каталог блюд</h2>
-        <div class="catalog-actions">
-          <button id="catalog-toggle" class="button" type="button" aria-expanded="false" aria-controls="recipe-catalog" disabled>Показать все рецепты</button>
-          <button id="combinations-toggle" class="button" type="button" aria-expanded="false" aria-controls="combination-catalog" disabled>Показать мясо с гарниром</button>
-        </div>
-        <div id="recipe-catalog" hidden>
+        <details id="recipe-catalog">
+          <summary>Открыть каталог</summary>
+          <div class="field">
+            <label for="catalog-category">Тип блюда</label>
+            <select id="catalog-category">
+              <option value="">Все блюда</option>
+              <option value="salad">Салаты</option>
+              <option value="snack">Лёгкие перекусы</option>
+              <option value="soup">Супы</option>
+              <option value="pasta">Паста</option>
+              <option value="main">Основные блюда</option>
+              <option value="meat">Мясо</option>
+              <option value="side">Гарниры</option>
+            </select>
+          </div>
           <p id="catalog-status" class="status" role="status"></p>
           <div id="catalog-recipes" class="catalog-recipes"></div>
-        </div>
-        <div id="combination-catalog" hidden>
-          <p id="combinations-status" class="status" role="status"></p>
-          <div id="combination-recipes" class="catalog-recipes catalog-combinations"></div>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="sides-title">
-        <h2 id="sides-title">Гарниры</h2>
-        <button id="sides-toggle" class="button" type="button" aria-expanded="false" aria-controls="side-catalog" disabled>Показать гарниры</button>
-        <div id="side-catalog" hidden>
-          <p id="sides-status" class="status" role="status"></p>
-          <div id="side-recipes" class="catalog-recipes"></div>
-        </div>
+        </details>
       </section>
 
       <section class="panel" aria-labelledby="create-title">
         <h2 id="create-title">Собрать план</h2>
         <form id="create-form" novalidate>
           <fieldset class="mode-field">
-            <legend>Режим</legend>
+            <legend>Количество дней</legend>
             <div class="mode-options">
               <label><input type="radio" name="mode" value="1" checked> 1 день</label>
+              <label><input type="radio" name="mode" value="2"> 2 дня</label>
               <label><input type="radio" name="mode" value="3"> 3 дня</label>
             </div>
           </fieldset>
 
           <div class="field">
-            <label for="budget">Бюджет на корзину, ₽</label>
-            <input id="budget" name="budget" type="number" inputmode="numeric" min="0" step="1" required>
+            <label for="budget">Бюджет на корзину, ₽ (необязательно)</label>
+            <input id="budget" name="budget" type="number" inputmode="numeric" min="0" step="1">
             <p class="field-error" id="budget-error"></p>
           </div>
 
+          <p class="product-status" id="minutes-hint">Лимиты времени необязательны</p>
           <div id="limits" class="limits">
             <div class="field plan-day">
-              <label for="weekday-1">День недели</label>
-              <select id="weekday-1" aria-describedby="weekday-1-error"></select>
-              <p class="field-error" id="weekday-1-error"></p>
-              <label for="minutes-1">Лимит времени, мин</label>
-              <input id="minutes-1" type="number" inputmode="numeric" min="1" step="1" required>
+              <label for="minutes-1">День 1 · лимит, мин</label>
+              <input id="minutes-1" type="number" inputmode="numeric" min="1" step="1" aria-describedby="minutes-hint">
               <p class="field-error" id="minutes-1-error"></p>
             </div>
             <div class="field plan-day" hidden>
-              <label for="weekday-2">День недели</label>
-              <select id="weekday-2" aria-describedby="weekday-2-error" disabled></select>
-              <p class="field-error" id="weekday-2-error"></p>
-              <label for="minutes-2">Лимит времени, мин</label>
-              <input id="minutes-2" type="number" inputmode="numeric" min="1" step="1" disabled>
+              <label for="minutes-2">День 2 · лимит, мин</label>
+              <input id="minutes-2" type="number" inputmode="numeric" min="1" step="1" aria-describedby="minutes-hint" disabled>
               <p class="field-error" id="minutes-2-error"></p>
             </div>
             <div class="field plan-day" hidden>
-              <label for="weekday-3">День недели</label>
-              <select id="weekday-3" aria-describedby="weekday-3-error" disabled></select>
-              <p class="field-error" id="weekday-3-error"></p>
-              <label for="minutes-3">Лимит времени, мин</label>
-              <input id="minutes-3" type="number" inputmode="numeric" min="1" step="1" disabled>
+              <label for="minutes-3">День 3 · лимит, мин</label>
+              <input id="minutes-3" type="number" inputmode="numeric" min="1" step="1" aria-describedby="minutes-hint" disabled>
               <p class="field-error" id="minutes-3-error"></p>
             </div>
           </div>
 
           <div class="product-fields">
-            <fieldset class="field">
+            <fieldset class="field" aria-describedby="pantry-hint">
               <legend>Уже есть дома</legend>
+              <p id="pantry-hint" class="product-status">Выберите продукты, которые уже есть дома. Их не придётся докупать.</p>
+              <input class="product-search" type="search" id="pantry-search" aria-label="Поиск домашних продуктов" aria-controls="pantry-options" placeholder="Поиск по названию" disabled>
               <p class="product-status" id="pantry-status" role="status">Загружаем продукты</p>
               <div id="pantry-options" class="product-options"></div>
             </fieldset>
-            <fieldset class="field">
+            <fieldset class="field" aria-describedby="exclude-hint">
               <legend>Исключить продукты</legend>
+              <p id="exclude-hint" class="product-status">Выберите продукты, которые не должны входить в блюда плана</p>
+              <div id="exclude-selected" class="exclude-selected" aria-label="Выбранные исключения"></div>
+              <input class="product-search" type="search" id="exclude-search" aria-label="Поиск продуктов для исключения" aria-controls="exclude-options" placeholder="Поиск по названию" disabled>
               <p class="product-status" id="exclude-status" role="status">Загружаем продукты</p>
               <div id="exclude-options" class="product-options"></div>
             </fieldset>
@@ -124,6 +119,6 @@
         <div id="shopping" class="shopping"></div>
       </section>
     </main>
-    <script src="./app.js"></script>
+    <script src="./app.js?v=product-search"></script>
   </body>
 </html>

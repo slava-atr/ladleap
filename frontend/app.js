@@ -108,9 +108,37 @@ function renderProductOptions() {
     </label>
   `).join("");
   $("#pantry-options").innerHTML = html;
-  $("#exclude-options").innerHTML = html;
-  $("#pantry-status").textContent = state.products.length ? "" : "Продукты не загружены";
-  $("#exclude-status").textContent = state.products.length ? "" : "Продукты не загружены";
+  const exclusions = $("#exclude-options");
+  exclusions.innerHTML = html;
+  exclusions.querySelectorAll("input").forEach((input) => {
+    input.id = `exclude-${input.value}`;
+  });
+  renderSelectedExclusions();
+  for (const group of ["pantry", "exclude"]) {
+    const search = $(`#${group}-search`);
+    const options = $(`#${group}-options`);
+    const status = $(`#${group}-status`);
+    search.disabled = !state.products.length;
+    function filterProducts() {
+      const query = normalizeProductName(search.value);
+      let matches = 0;
+      for (const label of options.children) {
+        label.hidden = !normalizeProductName(label.textContent).includes(query);
+        if (!label.hidden) matches++;
+      }
+      options.scrollTop = 0;
+      status.textContent = matches ? "" : "Продукты не найдены";
+    }
+    search.addEventListener("input", filterProducts);
+    search.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") event.preventDefault();
+    });
+    filterProducts();
+  }
+}
+
+function normalizeProductName(value) {
+  return value.trim().toLowerCase().replaceAll("ё", "е");
 }
 
 async function loadInitial() {
@@ -131,6 +159,8 @@ async function loadInitial() {
     state.products = productsResult.value;
     renderProductOptions();
   } else {
+    $("#pantry-status").textContent = "Не удалось загрузить продукты";
+    $("#exclude-status").textContent = "Не удалось загрузить продукты";
     showServerUnavailable();
   }
 
@@ -145,9 +175,6 @@ async function loadInitial() {
     $("#global-status").textContent = state.plans.length ? "" : "Сохранённых планов пока нет";
   }
   $("#create-submit").disabled = false;
-  $("#catalog-toggle").disabled = false;
-  $("#combinations-toggle").disabled = false;
-  $("#sides-toggle").disabled = false;
 }
 
 function showServerUnavailable() {
@@ -160,25 +187,13 @@ function showServerUnavailable() {
   $("#create-submit").disabled = false;
 }
 
-const weekdays = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
 const planDays = Array.from(document.querySelectorAll(".plan-day"));
-
-planDays.forEach((field, index) => {
-  const select = field.querySelector("select");
-  weekdays.forEach((weekday) => {
-    select.add(new Option(weekday, weekday.toLowerCase()));
-  });
-  select.selectedIndex = index;
-});
 
 function setMode(mode) {
   planDays.forEach((field, index) => {
     const visible = index < Number(mode);
     field.hidden = !visible;
-    field.querySelector("select").disabled = !visible;
-    const minutes = field.querySelector("input");
-    minutes.disabled = !visible;
-    minutes.required = visible;
+    field.querySelector("input").disabled = !visible;
   });
   clearCreateErrors();
 }
@@ -192,42 +207,52 @@ function selectedIds(containerSelector) {
   return Array.from(document.querySelectorAll(`${containerSelector} input:checked`)).map((input) => input.value);
 }
 
+function renderSelectedExclusions() {
+  const container = $("#exclude-selected");
+  const selected = selectedIds("#exclude-options");
+  container.replaceChildren(...selected.map((id) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button";
+    button.textContent = `${productName(id)} ×`;
+    button.setAttribute("aria-label", `Снять исключение: ${productName(id)}`);
+    button.addEventListener("click", () => {
+      const checkbox = document.getElementById(`exclude-${id}`);
+      checkbox.checked = false;
+      renderSelectedExclusions();
+      if (checkbox.closest("label").hidden) $("#exclude-search").focus();
+      else checkbox.focus();
+    });
+    return button;
+  }));
+}
+
+$("#exclude-options").addEventListener("change", renderSelectedExclusions);
+
 function positiveInteger(value) {
-  return /^\d+$/.test(value) && Number(value) > 0;
+  return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
 }
 
 $("#create-form").addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const budget = $("#budget").value.trim();
-  if (Number(budget) === 67) {
-    window.location.assign("./homyak.webp");
-    return;
-  }
-
+  const budgetInput = $("#budget");
+  const budget = budgetInput.value.trim();
   clearCreateErrors();
   let valid = true;
 
-  if (!/^\d+$/.test(budget) || !Number.isSafeInteger(Number(budget))) {
+  if (budgetInput.validity.badInput || (budget && (!/^\d+$/.test(budget) || !Number.isSafeInteger(Number(budget))))) {
     $("#budget-error").textContent = "Введите целое число от 0";
     valid = false;
   }
-  const selectedDays = new Set();
-  const days = planDays.filter((field) => !field.hidden).map((field) => {
-    const weekday = field.querySelector("select");
+  const days = planDays.filter((field) => !field.hidden).map((field, index) => {
     const minutes = field.querySelector("input");
-    const day = weekday.value;
     const value = minutes.value.trim();
-    if (selectedDays.has(day)) {
-      $(`#${weekday.id}-error`).textContent = "Выберите другой день недели";
-      valid = false;
-    }
-    selectedDays.add(day);
-    if (!positiveInteger(value)) {
+    if (minutes.validity.badInput || (value && !positiveInteger(value))) {
       $(`#${minutes.id}-error`).textContent = "Введите целое положительное число";
       valid = false;
     }
-    return { day, max_minutes: Number(value) };
+    return { day: `День ${index + 1}`, max_minutes: value ? Number(value) : null };
   });
 
   if (!valid) {
@@ -241,7 +266,7 @@ $("#create-form").addEventListener("submit", async (event) => {
   $("#create-error").textContent = "";
 
   const request = {
-    budget_rub: Number(budget),
+    budget_rub: budget ? Number(budget) : null,
     days,
     exclude: selectedIds("#exclude-options"),
     pantry: selectedIds("#pantry-options"),
@@ -311,8 +336,15 @@ const mealPhotoOrder = [
   "side:couscous", "side:barley", "side:lentils", "side:bulgur",
 ];
 
+const individualMealPhotos = new Set([
+  "cucumber-herb-salad", "chickpea-flatbread", "millet-vegetable-soup",
+]);
+
 function mealPhotoHtml(meal) {
   const photoId = meal.side_id ? `side:${meal.side_id}` : meal.recipe_id?.split("--")[0];
+  if (individualMealPhotos.has(photoId)) {
+    return `<img class="meal-photo" src="./${photoId}.jpg" alt="${escapeHtml(meal.title)}" width="550" height="550">`;
+  }
   const columns = 6;
   const rows = 6;
   const index = mealPhotoOrder.indexOf(photoId);
@@ -376,51 +408,59 @@ $("#delete-plan").addEventListener("click", async (event) => {
   }
 });
 
-function bindCatalogToggle(buttonId, panelId, containerId, statusId, url, openLabel) {
-  $(buttonId).addEventListener("click", async (event) => {
-    const button = event.currentTarget;
-    const panel = $(panelId);
-    panel.hidden = !panel.hidden;
-    button.setAttribute("aria-expanded", String(!panel.hidden));
-    button.textContent = panel.hidden ? openLabel : "Скрыть каталог";
-    const container = $(containerId);
-    if (panel.hidden || container.hasChildNodes()) return;
+let catalogRecipes;
+const catalog = $("#recipe-catalog");
+const catalogCategory = $("#catalog-category");
 
-    const status = $(statusId);
-    button.disabled = true;
-    status.textContent = "Загружаем рецепты";
-    try {
-      const recipes = await apiRequest(url);
-      container.innerHTML = recipes.map((recipe) => `
-        <article class="day-card">
-          ${recipe.main_id
-            ? `<h3>${escapeHtml(recipe.title)}</h3>${mealDishesHtml(recipe)}`
-            : `${mealPhotoHtml(recipe)}<h3>${escapeHtml(recipe.title)}</h3>`}
-          <div class="meal-meta meal-summary"><span>${escapeHtml(recipe.minutes)} мин</span><span>≈ ${escapeHtml(recipe.portion_price_rub)} ₽ за порцию</span></div>
-          ${recipe.side_options?.length
-            ? `<p class="side-note">Гарниры в подборе: ${escapeHtml(recipe.side_options.join(", "))}</p>`
-            : sideSuggestionHtml(recipe)}
-          <details>
-            <summary>Ингредиенты и рецепт</summary>
-            <ul>${Object.entries(recipe.ingredients).map(([id, amount]) => `
-              <li>${escapeHtml(productName(id))} — ${escapeHtml(amount)} ${escapeHtml(productUnit(id))}</li>
-            `).join("")}</ul>
-            <ol>${recipe.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
-          </details>
-        </article>
-      `).join("");
-      status.textContent = "";
-    } catch (error) {
-      status.textContent = `Не удалось загрузить рецепты. ${error.message}`;
-    } finally {
-      button.disabled = false;
-    }
-  });
+function renderCatalog() {
+  const category = catalogCategory.value;
+  const recipes = catalogRecipes.filter((recipe) => !category || recipe.category === category);
+  const container = $("#catalog-recipes");
+  container.innerHTML = recipes.map((recipe) => `
+    <article class="day-card">
+      ${mealPhotoHtml(recipe)}
+      <h3>${escapeHtml(recipe.title)}</h3>
+      <div class="meal-meta meal-summary"><span>${escapeHtml(recipe.minutes)} мин</span><span>≈ ${escapeHtml(recipe.portion_price_rub)} ₽ за порцию</span></div>
+      ${recipe.side_options?.length
+        ? `<p class="side-note">Гарниры в подборе: ${escapeHtml(recipe.side_options.join(", "))}</p>`
+        : sideSuggestionHtml(recipe)}
+      <details>
+        <summary>Ингредиенты и рецепт</summary>
+        <ul>${Object.entries(recipe.ingredients).map(([id, amount]) => `
+          <li>${escapeHtml(productName(id))} — ${escapeHtml(amount)} ${escapeHtml(productUnit(id))}</li>
+        `).join("")}</ul>
+        <ol>${recipe.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
+      </details>
+    </article>
+  `).join("");
+  $("#catalog-status").textContent = recipes.length ? "" : "В этой категории пока нет блюд";
 }
 
-bindCatalogToggle("#catalog-toggle", "#recipe-catalog", "#catalog-recipes", "#catalog-status", "/api/recipe-catalog", "Показать все рецепты");
-bindCatalogToggle("#combinations-toggle", "#combination-catalog", "#combination-recipes", "#combinations-status", "/api/combination-catalog", "Показать мясо с гарниром");
-bindCatalogToggle("#sides-toggle", "#side-catalog", "#side-recipes", "#sides-status", "/api/side-catalog", "Показать гарниры");
+catalog.addEventListener("toggle", async () => {
+  if (!catalog.open || catalogRecipes || catalogCategory.disabled) return;
+  const status = $("#catalog-status");
+  catalogCategory.disabled = true;
+  status.textContent = "Загружаем рецепты";
+  try {
+    const [recipes, sides] = await Promise.all([
+      apiRequest("/api/recipe-catalog"),
+      apiRequest("/api/side-catalog"),
+    ]);
+    catalogRecipes = [
+      ...recipes,
+      ...sides.map((side) => ({ ...side, category: "side" })),
+    ];
+    renderCatalog();
+  } catch (error) {
+    status.textContent = `Не удалось загрузить рецепты. ${error.message}`;
+  } finally {
+    catalogCategory.disabled = false;
+  }
+});
+
+catalogCategory.addEventListener("change", () => {
+  if (catalogRecipes) renderCatalog();
+});
 
 function sideSuggestionHtml(meal) {
   return meal.side_suggestion
@@ -461,17 +501,17 @@ function renderSavedPlan() {
   $("#saved-plan").hidden = false;
   $("#plan-status").textContent = "";
 
-  $("#day-cards").innerHTML = state.plan.meals.map((meal) => `
-    <article class="day-card" data-day="${escapeHtml(meal.day)}">
+  $("#day-cards").innerHTML = state.plan.meals.map((meal, index) => `
+    <article id="plan-day-${index + 1}" class="day-card" data-day="${escapeHtml(meal.day)}">
       <h3 class="meal-day">${escapeHtml(meal.day)}</h3>
       ${mealDishesHtml(meal)}
       <div class="meal-meta meal-summary"><span>${escapeHtml(meal.minutes)} мин</span>${portionPriceHtml(meal)}</div>
       ${sideSuggestionHtml(meal)}
       <div class="day-card-actions">
-        <button class="button recipe-toggle" type="button" aria-expanded="false" aria-controls="recipe-${escapeHtml(meal.recipe_id)}-${escapeHtml(meal.day)}">Показать рецепт</button>
+        <button class="button recipe-toggle" type="button" aria-expanded="false" aria-controls="plan-day-${index + 1}-recipe">Показать рецепт</button>
         <button class="button replace-toggle" type="button" aria-expanded="false">Изменить</button>
       </div>
-      <ol id="recipe-${escapeHtml(meal.recipe_id)}-${escapeHtml(meal.day)}" class="recipe-steps" hidden>
+      <ol id="plan-day-${index + 1}-recipe" class="recipe-steps" hidden>
         ${meal.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}
       </ol>
       <div class="replace-form" hidden></div>
@@ -507,7 +547,7 @@ function bindSavedPlanActions() {
 
 function openReplaceForm(card, container) {
   const day = card.dataset.day;
-  const minutesId = `minutes-${day}-${Math.random().toString(36).slice(2, 8)}`;
+  const minutesId = `${card.id}-new-minutes`;
   container.innerHTML = `
     <form class="replace-inner" novalidate>
       <div class="field">
